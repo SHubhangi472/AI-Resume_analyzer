@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>Resume Lab | AI Resume Analyzer</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+
+<div class="wrapper">
+
+
+<nav>
+
+<div class="logo">
+Resume Lab
+</div>
+
+<div class="tag">
+Recruiter-style resume analysis
+</div>
+
+</nav>
+
+
+
+
+<section class="hero">
+
+<h1>
+Understand how recruiters see your resume.
+</h1>
+
+<p>
+Upload your resume and discover ATS compatibility,
+skill gaps and improvement areas.
+</p>
+
+</section>
+{% if error %}
+
+<div class="error-box">
+
+{{error}}
+
+</div>
+
+{% endif %}
+
+
+
+<div class="upload-card">
+
+
+<form action="/analyze" method="POST" enctype="multipart/form-data">
+
+
+<div class="input-box">
+
+<label>
+Resume PDF
+</label>
+
+<input 
+type="file"
+name="resume"
+required>
+<section class="features">
+
+    <div class="feature-card">
+        <h3>ATS Compatibility</h3>
+        <p>Evaluate how well your resume aligns with a target job description.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>Skill Gap Analysis</h3>
+        <p>Identify missing technical skills and keywords recruiters expect.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>Resume Feedback</h3>
+        <p>Receive practical suggestions to improve your resume before applying.</p>
+    </div>
+
+</section>
+
+</div>
+
+
+
+
+<div class="input-box">
+
+<label>
+Job Description
+</label>
+
+
+<textarea
+name="job"
+placeholder="Paste the role requirements..."
+required></textarea>
+
+
+</div>
+
+
+
+<button>
+Analyze Resume
+</button>
+
+
+
+</form>
+
+
+</div>
+
+
+
+
+
+
+{% if score %}
+
+
+
+<section class="charts">
+
+
+<div class="card chart-card">
+
+<h3>
+Skill Coverage
+</h3>
+
+
+<canvas id="skillChart"></canvas>
+
+
+</div>
+
+
+
+
+<div class="card chart-card">
+
+
+<h3>
+ATS Score Analysis
+</h3>
+
+
+<canvas id="scoreChart"></canvas>
+
+
+</div>
+
+
+</section>
+
+
+
+
+
+
+<section class="dashboard">
+
+
+
+<div class="card score-card">
+
+<h3>
+ATS Score
+</h3>
+
+
+<div class="score">
+
+{{score}}%
+
+</div>
+
+
+<p>
+Compatibility with job role
+</p>
+
+
+</div>
+
+
+
+
+
+
+<div class="card">
+
+<h3>
+Skills Found
+</h3>
+
+
+<div class="tags">
+
+
+{% for skill in skills.found_skills %}
+
+<span>
+{{skill}}
+</span>
+
+
+{% endfor %}
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+<div class="card">
+
+
+<h3>
+Missing Keywords
+</h3>
+
+
+<div class="tags missing">
+
+
+{% for skill in skills.missing_skills %}
+
+
+<span>
+{{skill}}
+</span>
+
+
+{% endfor %}
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="card">
+
+
+<h3>
+Resume Sections
+</h3>
+
+
+<ul>
+
+
+{% for section in sections %}
+
+
+<li>
+✓ {{section}}
+</li>
+
+
+{% endfor %}
+
+
+</ul>
+
+
+</div>
+
+
+
+
+
+
+
+
+<div class="card">
+
+
+<h3>
+Recruiter Suggestions
+</h3>
+
+
+<ul>
+
+
+{% for item in feedback %}
+
+
+<li>
+{{item}}
+</li>
+
+
+{% endfor %}
+
+
+</ul>
+
+
+</div>
+
+
+
+
+
+</section>
+
+
+
+
+
+
+<script>
+
+
+const skillCount = {{ skills.found_skills|length }};
+
+const missingCount = {{ skills.missing_skills|length }};
+
+
+
+
+
+new Chart(
+document.getElementById("skillChart"),
+{
+
+type:"doughnut",
+
+
+data:{
+
+
+labels:[
+
+"Matched Skills",
+
+"Missing Skills"
+
+],
+
+
+datasets:[{
+
+data:[
+
+skillCount,
+
+missingCount
+
+],
+
+backgroundColor:[
+
+"#12355b",
+"#e9e5dc"
+
+],
+
+borderWidth:0
+
+}]
+
+
+}
+
+
+});
+
+
+
+
+
+
+
+
+
+new Chart(
+document.getElementById("scoreChart"),
+{
+
+
+type:"doughnut",
+
+
+data:{
+
+
+labels:[
+
+"ATS Score",
+
+"Remaining"
+
+],
+
+
+
+datasets:[{
+
+
+data:[
+
+{{score}},
+
+{{100-score}}
+
+],
+
+backgroundColor:[
+
+"#e07a3f",
+"#e9e5dc"
+
+],
+
+borderWidth:0
+
+
+}]
+
+
+},
+
+
+
+options:{
+
+
+cutout:"75%"
+
+
+}
+
+
+
+});
+
+
+</script>
+
+
+
+
+{% endif %}
+
+
+
+
+</div>
+
+
+</body>
+
+
+</html>
+<footer>
+
+    <p>Resume Lab • Built using Flask, NLP and Chart.js</p>
+
+</footer>
